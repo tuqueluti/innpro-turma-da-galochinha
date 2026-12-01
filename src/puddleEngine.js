@@ -1,8 +1,13 @@
 /**
- * Interactive 2.5D -> Overhead Top-Down Water Puddle Engine.
- * Smoothly morphs camera angle from eye-level park puddle (scroll 0)
- * to 90-degree bird's-eye overhead pool centered on screen (scroll 0.55..1.0),
- * with real-time ripples, flying droplets, and "CHAP!" splash callouts.
+ * Diegetic 2.5D -> Overhead Top-Down Water Puddle Engine.
+ * - Scroll 0.00 -> 0.45: Eye-level foreshortened puddle under the 5 characters' boots.
+ * - Scroll 0.45 -> 1.00: Camera tilts to 90° overhead bird's-eye view, centering the organic
+ *   water puddle on screen and rendering the LIVE PLAYING VIDEO directly inside the water
+ *   (zero external rectangular player box!), with real ripples, shoreline refraction,
+ *   caustics, and specular water reflections flowing right over the video!
+ * - On mobile portrait, automatically uses the native 9:16 vertical Omni+Karaoke video so
+ *   the tall overhead puddle fills the mobile screen organically; on desktop/landscape, uses
+ *   the 16:9 widescreen Omni+Karaoke video!
  */
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -12,30 +17,37 @@ const smoothstep = (e0, e1, x) => {
   return t * t * (3 - 2 * t);
 };
 
-export function createPuddleEngine(canvas) {
+export function createPuddleEngine(canvas, videoEl) {
   const ctx = canvas.getContext('2d', { alpha: true });
   let width = 1;
   let height = 1;
   let dpr = 1;
-  let scrollP = 0; // 0 (hero eye-level) -> 1 (overhead centered player)
-  let videoPlaying = false;
+  let scrollP = 0;
+  let posterImg = null;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const ripples = [];
   const droplets = [];
   const popTexts = [];
 
-  // Deterministic decorative meadow flowers & smooth river pebbles around the puddle rim
-  const meadowRing = Array.from({ length: 26 }, (_, i) => {
-    const angle = (i / 26) * Math.PI * 2 + (i % 3) * 0.09;
+  const meadowRing = Array.from({ length: 28 }, (_, i) => {
+    const angle = (i / 28) * Math.PI * 2 + (i % 3) * 0.08;
     return {
       angle,
-      distMult: 1.07 + (i % 4) * 0.055,
+      distMult: 1.06 + (i % 4) * 0.048,
       kind: i % 3 === 0 ? 'stone' : 'flower',
-      size: 6 + (i % 5) * 2.4,
+      size: 6 + (i % 5) * 2.3,
       petalColor: ['#FFFFFF', '#FFE047', '#FF85B3', '#BAE6FD'][i % 4],
     };
   });
+
+  function setPoster(url) {
+    const im = new Image();
+    im.src = url;
+    im.onload = () => {
+      posterImg = im;
+    };
+  }
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -46,69 +58,96 @@ export function createPuddleEngine(canvas) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  /**
-   * Computes current puddle center & radii for scroll progress p (0..1)
-   */
-  function getPuddleGeometry(p = scrollP) {
-    const isPortrait = height > width;
-    const overheadT = smoothstep(0.08, 0.64, p);
-    const expandT = smoothstep(0.45, 0.92, p);
-
-    const cx = width * 0.5;
-    // Moves from lower park ground (78% vh) up to dead center of viewport (52% vh)
-    const cy = lerp(height * (isPortrait ? 0.75 : 0.78), height * 0.52, overheadT);
-
-    const baseRx = isPortrait ? width * 0.44 : Math.min(width * 0.41, 560);
-    const topRx = isPortrait ? width * 0.47 : Math.min(width * 0.46, 680);
-    const rx = lerp(baseRx, topRx, expandT);
-
-    // Eye-level foreshortened ellipse (~0.25 ratio) -> overhead round organic pool (~0.76-0.86 ratio)
-    const eyeAspect = isPortrait ? 0.28 : 0.23;
-    const overheadAspect = isPortrait ? 0.92 : 0.64;
-    const ry = rx * lerp(eyeAspect, overheadAspect, overheadT);
-
-    return { cx, cy, rx, ry, overheadT, expandT };
+  function isPortraitViewport() {
+    return height > width * 1.08;
   }
 
   /**
-   * Traces an organic multi-lobed cartoon water puddle silhouette
+   * Computes organic puddle geometry across scroll 0..1.
+   * At overhead peak (scroll >= 0.60), proportions match the video naturally
+   * (wide pond on desktop 16:9, tall vertical lagoon on mobile portrait 9:16!)
+   * so the video lives inside the water with zero rectangular box and zero cut subtitles!
    */
-  function tracePuddlePath(cx, cy, rx, ry, timeSec, scale = 1) {
-    const steps = 64;
+  function getPuddleGeometry(p = scrollP) {
+    const portrait = isPortraitViewport();
+    const overheadT = smoothstep(0.08, 0.62, p);
+    const expandT = smoothstep(0.38, 0.86, p);
+    const videoAlpha = smoothstep(0.46, 0.78, p);
+
+    // Leave subtle clearance on the right for the Galochinha scrollbar
+    const cx = portrait ? width * 0.455 : width * 0.485;
+    const cy = lerp(height * (portrait ? 0.74 : 0.78), height * 0.505, overheadT);
+
+    let rx, ry;
+    if (portrait) {
+      const heroRx = width * 0.44;
+      const heroRy = heroRx * 0.28;
+      // Overhead tall lagoon matching 9:16 vertical clip so subtitles & characters fit 100% inside the water!
+      const maxH = height * 0.75;
+      const maxW = (width - 58) * 0.92;
+      const targetRy = Math.min(maxH * 0.5, maxW * 0.5 * (16 / 9));
+      const targetRx = targetRy * (9 / 16);
+      rx = lerp(heroRx, targetRx, expandT);
+      ry = lerp(heroRy, targetRy, overheadT);
+    } else {
+      const heroRx = Math.min(width * 0.41, 560);
+      const heroRy = heroRx * 0.23;
+      // Overhead wide crystal pond matching 16:9 widescreen clip!
+      const maxW = Math.min(width - 136, 1080);
+      const maxH = (height - 124) * 0.88;
+      const targetRy = Math.min(maxH * 0.5, maxW * 0.5 * (9 / 16));
+      const targetRx = targetRy * (16 / 9);
+      rx = lerp(heroRx, targetRx, expandT);
+      ry = lerp(heroRy, targetRy, overheadT);
+    }
+
+    return { cx, cy, rx, ry, overheadT, expandT, videoAlpha, portrait };
+  }
+
+  /**
+   * Gentle organic puddle contour (subtle fluid lobes so it clearly reads as a natural puddle
+   * in the grass without clipping corners or karaoke subtitles of the submerged scene).
+   */
+  function tracePuddlePath(cx, cy, rx, ry, timeSec, scale = 1, videoAlpha = 0) {
+    const steps = 96;
+    const lobeAmp = lerp(1.0, 0.62, videoAlpha);
+    const superPow = lerp(1.0, 0.74, videoAlpha);
     ctx.beginPath();
     for (let i = 0; i <= steps; i++) {
       const a = (i / steps) * Math.PI * 2;
+      const cosA = Math.cos(a);
+      const sinA = Math.sin(a);
+      const sx = Math.sign(cosA) * Math.pow(Math.abs(cosA), superPow);
+      const sy = Math.sign(sinA) * Math.pow(Math.abs(sinA), superPow);
+
+      // Organic rain-puddle silhouette (swells gently outward at bottom center so karaoke lyrics have generous room!)
       const wobble =
         1 +
-        0.055 * Math.sin(a * 3 + 0.4) +
-        0.036 * Math.cos(a * 5 - 0.8) +
-        (reducedMotion ? 0 : 0.012 * Math.sin(a * 4 + timeSec * 1.9));
-      const x = cx + Math.cos(a) * rx * scale * wobble;
-      const y = cy + Math.sin(a) * ry * scale * wobble;
+        lobeAmp * (
+          0.032 * Math.cos(a * 2 - 0.8) -
+          0.042 * Math.sin(a * 3 + 0.45) +
+          0.022 * Math.cos(a * 5 - 0.65) +
+          (reducedMotion ? 0 : 0.011 * Math.sin(a * 4 + timeSec * 2.2))
+        );
+
+      const x = cx + sx * rx * scale * wobble;
+      const y = cy + sy * ry * scale * wobble;
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
     ctx.closePath();
   }
 
-  function spawnRipple(x, y, maxR = 110, color = 'rgba(255, 255, 255, 0.78)', lineWidth = 3.2) {
+  function spawnRipple(x, y, maxR = 120, color = 'rgba(255, 255, 255, 0.78)', lineWidth = 3.2) {
     if (ripples.length > 36) ripples.shift();
-    ripples.push({
-      x,
-      y,
-      r: 8,
-      maxR,
-      alpha: 0.92,
-      color,
-      lineWidth,
-    });
+    ripples.push({ x, y, r: 8, maxR, alpha: 0.92, color, lineWidth });
   }
 
   function spawnSplash(x, y, intensity = 1, shout = '') {
     const { overheadT } = getPuddleGeometry();
-    const aspectY = lerp(0.36, 0.88, overheadT);
+    const aspectY = lerp(0.36, 0.85, overheadT);
     spawnRipple(x, y, 95 * intensity, 'rgba(255, 255, 255, 0.88)', 3.8);
-    spawnRipple(x, y, 155 * intensity, 'rgba(125, 211, 252, 0.72)', 2.4);
+    spawnRipple(x, y, 160 * intensity, 'rgba(125, 211, 252, 0.72)', 2.5);
 
     if (!reducedMotion) {
       const count = Math.round(10 * intensity);
@@ -142,6 +181,13 @@ export function createPuddleEngine(canvas) {
     }
   }
 
+  function isPointInPuddle(px, py) {
+    const { cx, cy, rx, ry } = getPuddleGeometry();
+    const nx = (px - cx) / Math.max(1, rx);
+    const ny = (py - cy) / Math.max(1, ry);
+    return nx * nx + ny * ny <= 1.12;
+  }
+
   let beatAccum = 0;
   let lastTs = performance.now();
 
@@ -150,15 +196,15 @@ export function createPuddleEngine(canvas) {
     lastTs = ts;
     const tSec = ts * 0.001;
 
-    const { cx, cy, rx, ry, overheadT } = getPuddleGeometry();
-    const aspectY = clamp(ry / Math.max(1, rx), 0.22, 0.96);
+    const { cx, cy, rx, ry, overheadT, videoAlpha } = getPuddleGeometry();
+    const aspectY = clamp(ry / Math.max(1, rx), 0.22, 1.65);
 
-    // 1) Clear upper sky so blue sky, sun, clouds & rainbow shine at scroll=0, then sweep grass up to 100% overhead!
+    // 1) Clear upper sky at scroll=0, sweep emerald grass meadow up to 100% overhead!
     ctx.clearRect(0, 0, width, height);
     const grassTopY = lerp(height * 0.54, -40, smoothstep(0.03, 0.46, scrollP));
     const hillArch = lerp(34, 0, smoothstep(0.03, 0.42, scrollP));
 
-    const meadowGrad = ctx.createRadialGradient(cx, cy, rx * 0.2, cx, cy, Math.max(width, height) * 0.85);
+    const meadowGrad = ctx.createRadialGradient(cx, cy, rx * 0.2, cx, cy, Math.max(width, height) * 0.88);
     meadowGrad.addColorStop(0, '#6AD93B');
     meadowGrad.addColorStop(0.58, '#46B329');
     meadowGrad.addColorStop(1, '#26781B');
@@ -171,36 +217,39 @@ export function createPuddleEngine(canvas) {
     ctx.closePath();
     ctx.fill();
 
-    // Subtle sunlit grass rings in overhead view
     if (overheadT > 0.05) {
       ctx.save();
       ctx.globalAlpha = 0.16 * overheadT;
       ctx.strokeStyle = '#9EF05A';
       ctx.lineWidth = 22;
-      tracePuddlePath(cx, cy, rx, ry, tSec, 1.16);
+      tracePuddlePath(cx, cy, rx, ry, tSec, 1.12, videoAlpha);
       ctx.stroke();
       ctx.restore();
     }
 
-    // 2) Wet grass / mud outer rim bank of the puddle (bold cartoon outline matching Turma da Galochinha art style!)
+    // 2) Wet grass/mud shoreline bank around the puddle
     ctx.save();
-    tracePuddlePath(cx, cy + 5 * (1 - overheadT), rx, ry, tSec, 1.045);
-    ctx.fillStyle = '#1D6B3A';
+    tracePuddlePath(cx, cy + 5 * (1 - overheadT), rx, ry, tSec, 1.038, videoAlpha);
+    ctx.fillStyle = '#195E32';
     ctx.fill();
     ctx.lineWidth = 5;
-    ctx.strokeStyle = '#0A3622';
+    ctx.strokeStyle = '#09311D';
     ctx.stroke();
     ctx.restore();
 
-    // 3) Decorative meadow flowers & smooth pebbles around the puddle perimeter
+    // 3) Meadow wildflowers & pebbles hugging the puddle bank
     for (const item of meadowRing) {
-      const wob = 1 + 0.04 * Math.sin(item.angle * 3 + 0.4);
-      const px = cx + Math.cos(item.angle) * rx * item.distMult * wob;
-      const py = cy + Math.sin(item.angle) * ry * item.distMult * wob;
+      const cosA = Math.cos(item.angle);
+      const sinA = Math.sin(item.angle);
+      const superPow = lerp(1.0, 0.68, videoAlpha);
+      const sx = Math.sign(cosA) * Math.pow(Math.abs(cosA), superPow);
+      const sy = Math.sign(sinA) * Math.pow(Math.abs(sinA), superPow);
+      const px = cx + sx * rx * (item.distMult + 0.03 * videoAlpha);
+      const py = cy + sy * ry * (item.distMult + 0.03 * videoAlpha);
       if (py < grassTopY + 12) continue;
 
       ctx.save();
-      const sc = lerp(0.75, 1.08, overheadT);
+      const sc = lerp(0.75, 1.06, overheadT);
       ctx.translate(px, py);
       ctx.scale(sc, sc * lerp(0.65, 1, overheadT));
       if (item.kind === 'stone') {
@@ -227,101 +276,141 @@ export function createPuddleEngine(canvas) {
       ctx.restore();
     }
 
-    // 4) Main Glossy Water Puddle Body (clipped for interior sky reflections, caustics & wave ripples!)
+    // 4) Main Glossy Water Puddle Interior (clipped to the organic puddle contour!)
     ctx.save();
-    tracePuddlePath(cx, cy, rx, ry, tSec, 1.0);
+    tracePuddlePath(cx, cy, rx, ry, tSec, 1.0, videoAlpha);
     const waterGrad = ctx.createRadialGradient(
       cx - rx * 0.16,
       cy - ry * 0.22,
       rx * 0.08,
       cx,
       cy,
-      Math.max(rx, ry) * 1.05
+      Math.max(rx, ry) * 1.08
     );
     waterGrad.addColorStop(0, '#7CE2FF');
     waterGrad.addColorStop(0.48, '#20A4F3');
     waterGrad.addColorStop(0.86, '#0273B8');
-    waterGrad.addColorStop(1, '#054A80');
+    waterGrad.addColorStop(1, '#043F6E');
     ctx.fillStyle = waterGrad;
     ctx.fill();
 
-    // Clip inside puddle
+    // Clip EVERYTHING below directly inside the puddle water!
     ctx.clip();
 
-    // Inner depth rim shadow
-    tracePuddlePath(cx, cy + 6, rx, ry, tSec, 0.96);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
-    ctx.lineWidth = 6;
-    ctx.stroke();
+    // 4A) DIEGETIC SUBMERGED VIDEO SURFACE: Draw the live playing video directly inside the puddle!
+    if (videoAlpha > 0.01) {
+      const hasVideoFrame = videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0;
+      const srcMedia = hasVideoFrame ? videoEl : posterImg;
+      if (srcMedia) {
+        const mediaW = hasVideoFrame ? videoEl.videoWidth : srcMedia.naturalWidth || 1280;
+        const mediaH = hasVideoFrame ? videoEl.videoHeight : srcMedia.naturalHeight || 720;
+        const puddleW = rx * 2.10;
+        const puddleH = ry * 2.10;
 
-    // Soft reflected clouds & sunlight glints drifting across the water surface
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.20)';
-    const drift1 = reducedMotion ? 0 : Math.sin(tSec * 0.45) * rx * 0.18;
-    ctx.beginPath();
-    ctx.ellipse(cx - rx * 0.28 + drift1, cy - ry * 0.22, rx * 0.26, ry * 0.16, -0.18, 0, Math.PI * 2);
-    ctx.fill();
+        // Scale to fill 100% of the wobbling puddle contour while keeping bottom karaoke lyrics comfortably inside!
+        const settleZoom = lerp(1.08, 1.0, videoAlpha) + (reducedMotion ? 0 : Math.sin(tSec * 1.7) * 0.005);
+        const scale = Math.max(puddleW / mediaW, puddleH / mediaH) * settleZoom;
+        const drawW = mediaW * scale;
+        const drawH = mediaH * scale;
 
-    ctx.beginPath();
-    ctx.ellipse(cx + rx * 0.30 - drift1 * 0.7, cy + ry * 0.24, rx * 0.22, ry * 0.13, 0.15, 0, Math.PI * 2);
-    ctx.fill();
+        ctx.save();
+        ctx.globalAlpha = videoAlpha * 0.95;
+        ctx.drawImage(srcMedia, cx - drawW * 0.5, cy - drawH * 0.5 - ry * 0.045, drawW, drawH);
+        ctx.restore();
 
-    // Animated caustic sparkle arcs
-    ctx.strokeStyle = 'rgba(224, 248, 255, 0.36)';
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    for (let c = 0; c < 4; c++) {
-      const ang = tSec * (reducedMotion ? 0 : 0.35) + c * 1.57;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rx * (0.34 + c * 0.14), ang, ang + 0.65);
-      ctx.stroke();
-    }
-
-    // Pulse rhythmic 132.1 BPM ripples from center when video player is visible or playing!
-    if (!reducedMotion && (scrollP > 0.62 || videoPlaying)) {
-      beatAccum += dt;
-      const period = videoPlaying ? 60 / 132.1 : 1.35;
-      if (beatAccum >= period) {
-        beatAccum = 0;
-        spawnRipple(
-          cx,
-          cy,
-          Math.max(rx, ry) * 0.92,
-          videoPlaying ? 'rgba(255, 224, 71, 0.52)' : 'rgba(186, 235, 255, 0.45)',
-          videoPlaying ? 3.2 : 2.2
+        // Subtle crystal-blue water tint + diagonal drifting sky reflection sheen so it reads as submerged in water!
+        ctx.save();
+        const sheenShift = reducedMotion ? 0 : Math.sin(tSec * 0.65) * rx * 0.32;
+        const sheenGrad = ctx.createLinearGradient(
+          cx - rx + sheenShift,
+          cy - ry,
+          cx + rx + sheenShift,
+          cy + ry
         );
+        sheenGrad.addColorStop(0.0, 'rgba(56, 189, 248, 0.10)');
+        sheenGrad.addColorStop(0.32, 'rgba(255, 255, 255, 0.11)');
+        sheenGrad.addColorStop(0.52, 'rgba(14, 165, 233, 0.03)');
+        sheenGrad.addColorStop(0.78, 'rgba(255, 255, 255, 0.08)');
+        sheenGrad.addColorStop(1.0, 'rgba(3, 105, 161, 0.14)');
+        ctx.globalAlpha = videoAlpha;
+        ctx.fillStyle = sheenGrad;
+        ctx.fillRect(cx - rx * 1.15, cy - ry * 1.15, rx * 2.3, ry * 2.3);
+        ctx.restore();
+
+        // Feathered deep-water shoreline refraction so the video melts organically into the puddle bank!
+        ctx.save();
+        tracePuddlePath(cx, cy, rx, ry, tSec, 1.015, videoAlpha);
+        ctx.lineWidth = Math.max(20, Math.min(rx, ry) * 0.10);
+        ctx.strokeStyle = 'rgba(4, 58, 102, 0.55)';
+        ctx.stroke();
+
+        tracePuddlePath(cx, cy, rx, ry, tSec, 0.985, videoAlpha);
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.44)';
+        ctx.stroke();
+        ctx.restore();
       }
     }
 
-    // Update & render concentric water ripples
+    // 4B) Living Water Surface Glints, Sky Cloud Reflections & Caustics flowing OVER the puddle/video!
+    const glintOpacity = lerp(0.22, 0.08, videoAlpha);
+    ctx.fillStyle = `rgba(255, 255, 255, ${glintOpacity.toFixed(3)})`;
+    const drift1 = reducedMotion ? 0 : Math.sin(tSec * 0.55) * rx * 0.18;
+    ctx.beginPath();
+    ctx.ellipse(cx - rx * 0.28 + drift1, cy - ry * 0.30, rx * 0.26, ry * 0.12, -0.18, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Specular shoreline caustic arcs
+    ctx.strokeStyle = `rgba(224, 248, 255, ${lerp(0.38, 0.22, videoAlpha).toFixed(3)})`;
+    ctx.lineWidth = 2.8;
+    ctx.lineCap = 'round';
+    for (let c = 0; c < 4; c++) {
+      const ang = tSec * (reducedMotion ? 0 : 0.32) + c * 1.57;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx * 0.88, ry * 0.88, 0, ang, ang + 0.42);
+      ctx.stroke();
+    }
+
+    // Subtle 132.1 BPM shoreline water pulse while video plays in the water
+    const isPlaying = videoEl && !videoEl.paused && videoAlpha > 0.5;
+    if (!reducedMotion && isPlaying) {
+      beatAccum += dt;
+      if (beatAccum >= (60 / 132.1) * 2) {
+        beatAccum = 0;
+        spawnRipple(cx, cy, Math.max(rx, ry) * 0.98, 'rgba(186, 235, 255, 0.28)', 2.2);
+      }
+    }
+
+    // 4C) Interactive Concentric Water Ripples (render right OVER the video when touching/moving on the puddle!)
     for (let i = ripples.length - 1; i >= 0; i--) {
       const rp = ripples[i];
-      rp.r += dt * (115 + rp.maxR * 0.55);
+      rp.r += dt * (120 + rp.maxR * 0.55);
       rp.alpha = Math.max(0, 1 - rp.r / rp.maxR);
       if (rp.alpha <= 0.02) {
         ripples.splice(i, 1);
         continue;
       }
       ctx.save();
-      ctx.globalAlpha = rp.alpha;
+      ctx.globalAlpha = rp.alpha * lerp(1.0, 0.72, videoAlpha);
       ctx.strokeStyle = rp.color;
       ctx.lineWidth = rp.lineWidth;
       ctx.beginPath();
-      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * aspectY, 0, 0, Math.PI * 2);
+      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * clamp(aspectY, 0.35, 1.15), 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
-    ctx.restore(); // end puddle clip
+    ctx.restore(); // end puddle interior clip
 
-    // Crisp cartoon specular rim outline on puddle
+    // Crisp cartoon puddle rim stroke
     ctx.save();
-    tracePuddlePath(cx, cy, rx, ry, tSec, 1.0);
-    ctx.lineWidth = 4.5;
+    tracePuddlePath(cx, cy, rx, ry, tSec, 1.0, videoAlpha);
+    ctx.lineWidth = 5;
     ctx.strokeStyle = '#053B66';
     ctx.stroke();
     ctx.restore();
 
-    // 5) Render flying crystal water droplets above puddle
+    // 5) Flying water droplets above puddle
     for (let i = droplets.length - 1; i >= 0; i--) {
       const d = droplets[i];
       d.x += d.vx * (dt * 60);
@@ -344,7 +433,7 @@ export function createPuddleEngine(canvas) {
       ctx.restore();
     }
 
-    // 6) Render comic "CHAP!" splash text bursts
+    // 6) Comic "CHAP!" splash popups
     for (let i = popTexts.length - 1; i >= 0; i--) {
       const pt = popTexts[i];
       pt.y += pt.vy * (dt * 60);
@@ -381,10 +470,10 @@ export function createPuddleEngine(canvas) {
     setScrollProgress(p) {
       scrollP = clamp(p, 0, 1);
     },
-    setVideoPlaying(playing) {
-      videoPlaying = Boolean(playing);
-    },
+    setPoster,
     getPuddleGeometry,
+    isPointInPuddle,
+    isPortraitViewport,
     spawnRipple,
     spawnSplash,
   };

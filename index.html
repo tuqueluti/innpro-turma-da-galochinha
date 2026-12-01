@@ -3,22 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#23A8F2" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#1499EB" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#083358" />
-  <meta name="description" content="Assista ao clipe oficial da Turma da Galochinha (InnPro Kids). Pule na poça com a turminha, pise com a galochinha para rolar a câmera e mergulhe na música!" />
-  <title>Turma da Galochinha — Clipe Oficial Interativo | InnPro Kids</title>
+  <meta name="description" content="Assista ao clipe oficial da Turma da Galochinha (InnPro Kids) direto nas águas da poça interativa!" />
+  <title>Turma da Galochinha — Clipe na Poça d'Água | InnPro Kids</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
 
   <link rel="preload" as="image" href="./brand/titulo_turma_galochinha_oficial.webp" fetchpriority="high" />
-  <link rel="preload" as="image" href="./video/poster-omni-16x9.webp" />
   <link rel="icon" type="image/webp" href="./boots/galocha_azul.webp" />
   <link rel="stylesheet" href="./src/style.css" />
 </head>
 <body>
-  <a class="skip-link" href="#liquid-player-card">Pular direto para o player de vídeo</a>
+  <a class="skip-link" href="#puddle-video-a11y">Ir direto para a poça d'água com o clipe</a>
 
   <!-- Top Floating Brand Header (safe-area aware, zero heavy box) -->
   <header class="site-header" aria-label="Cabeçalho InnPro Kids">
@@ -29,12 +28,12 @@
     </a>
 
     <div class="header-actions">
-      <button type="button" id="sfx-toggle" class="pill-btn" aria-pressed="false" aria-label="Ativar sons interativos da poça e dos animais">
-        <span class="pill-icon" id="sfx-icon" aria-hidden="true">🔇</span>
-        <span class="pill-label" id="sfx-label">Sons da Poça</span>
+      <button type="button" id="master-sound-btn" class="pill-btn" aria-pressed="false" aria-label="Ativar ou silenciar o som">
+        <span class="pill-icon" id="master-sound-icon" aria-hidden="true">🔇</span>
+        <span class="pill-label" id="master-sound-label">Ativar Som</span>
       </button>
       <button type="button" id="jump-to-video" class="pill-btn pill-btn--gold">
-        <span>Ver Clipe</span>
+        <span>Mergulhar na Poça</span>
       </button>
     </div>
   </header>
@@ -64,15 +63,14 @@
   </aside>
 
   <main>
-    <!-- 360svh Scroll-Driven Camera Journey: Eye-Level Park -> Overhead Top-Down Puddle -> Center Water Video Player -->
+    <!-- 360svh Scroll-Driven Camera Journey: Eye-Level Park -> Overhead Top-Down Puddle with Diegetic In-Water Autoplay Video -->
     <section class="puddle-journey" id="puddle-journey" aria-label="Parque interativo da Turma da Galochinha">
       <div class="sticky-viewport" id="sticky-viewport">
 
-        <!-- Layer 1: Sky, Sun, Rainbow & Rolling Hills (pans up as camera tilts top-down!) -->
+        <!-- Layer 1: Sky, Sun, Rainbow & Rolling Hills -->
         <div class="sky-backdrop" id="sky-backdrop" aria-hidden="true">
           <div class="sun-orb">
             <div class="sun-rays"></div>
-            <div class="sun-face"></div>
           </div>
           <div class="cloud cloud--1"></div>
           <div class="cloud cloud--2"></div>
@@ -89,12 +87,28 @@
           <div class="hills-front"></div>
         </div>
 
-        <!-- Layer 2: Meadow Ground & Interactive Puddle Canvas (tilts from foreshortened park floor to 90° overhead bird's-eye view!) -->
+        <!-- Layer 2: Meadow Ground & Diegetic Water Puddle Canvas (renders the live playing video directly inside the water!) -->
         <div class="ground-stage" id="ground-stage">
-          <canvas id="puddle-canvas" aria-hidden="true"></canvas>
+          <canvas id="puddle-canvas"></canvas>
         </div>
 
-        <!-- Layer 3: Hero Title & Interactive Hint (fades & lifts cleanly on scroll) -->
+        <!-- Hidden HTML5 video decoded directly onto #puddle-canvas water surface (zero external player chrome!) -->
+        <video
+          id="main-video"
+          class="hidden-source-video"
+          playsinline
+          webkit-playsinline
+          loop
+          muted
+          preload="auto"
+          crossorigin="anonymous"
+          poster="./video/poster-omni-16x9.webp"
+        >
+          <source src="./video/turma-galochinha-omni-karaoke.mp4" type="video/mp4" />
+          <track kind="captions" src="./video/captions-ptbr.vtt" srclang="pt-BR" label="Português (Letra)" />
+        </video>
+
+        <!-- Layer 3: Hero Title & Interactive Hint -->
         <div class="hero-copy" id="hero-copy">
           <img
             src="./brand/titulo_turma_galochinha_oficial.webp"
@@ -105,129 +119,53 @@
             fetchpriority="high"
           />
           <p class="hero-subtitle" id="hero-subtitle">
-            Passe o mouse ou toque na turminha para pular na poça, depois clique na galochinha para pisar e mergulhar no clipe!
+            Passe o mouse ou toque na turminha para pular na poça, depois clique na galochinha para mergulhar na música!
           </p>
         </div>
 
         <!-- Layer 4: The 5 Official Characters Jumping in the Puddle & Reacting to Pointer/Touch -->
         <div class="characters-layer" id="characters-layer" aria-label="Personagens interativos da Turma da Galochinha">
-          <button type="button" class="char-actor" data-char="unicornio" aria-label="Unicórnio Mágico — toque para fazer mágica na poça">
+          <button type="button" class="char-actor" data-char="unicornio" aria-label="Unicórnio Mágico">
             <span class="char-shout">MAGIA!</span>
             <img src="./sprites/unicornio_idle.webp" alt="Unicórnio Mágico de galochas rosa" draggable="false" />
           </button>
 
-          <button type="button" class="char-actor" data-char="macaco" aria-label="Macaco Brincalhão — toque para pular na poça">
+          <button type="button" class="char-actor" data-char="macaco" aria-label="Macaco Brincalhão">
             <span class="char-shout">UH UH!</span>
             <img src="./sprites/macaco_idle.webp" alt="Macaco Brincalhão de galochas pretas" draggable="false" />
           </button>
 
-          <button type="button" class="char-actor char-actor--lead" data-char="astronauta" aria-label="Astronauta — toque para pular alto na poça">
+          <button type="button" class="char-actor char-actor--lead" data-char="astronauta" aria-label="Astronauta">
             <span class="char-shout">3, 2, 1!</span>
             <img src="./sprites/astro_idle.webp" alt="Astronauta de galochas azuis" draggable="false" />
           </button>
 
-          <button type="button" class="char-actor" data-char="dino" aria-label="Dino Explorador — toque para rugir na poça">
+          <button type="button" class="char-actor" data-char="dino" aria-label="Dino Explorador">
             <span class="char-shout">ROOOAR!</span>
             <img src="./sprites/dino_idle.webp" alt="Dino Explorador de galochas pretas" draggable="false" />
           </button>
 
-          <button type="button" class="char-actor" data-char="vaquinha" aria-label="Vaquinha Carinhosa — toque para tocar o sininho">
+          <button type="button" class="char-actor" data-char="vaquinha" aria-label="Vaquinha Carinhosa">
             <span class="char-shout">MUUU!</span>
             <img src="./sprites/vaquinha_idle.webp" alt="Vaquinha Carinhosa de galochas rosa" draggable="false" />
           </button>
         </div>
 
-        <!-- Floating Tactile Stomp Action Button (Mobile & Desktop thumb-friendly trigger) -->
-        <button type="button" class="stomp-cta" id="stomp-cta" aria-label="Pisar na poça com a galochinha para abrir o vídeo">
+        <!-- Floating Tactile Stomp CTA at Hero Bottom -->
+        <button type="button" class="stomp-cta" id="stomp-cta" aria-label="Pisar na poça com a galochinha para descer até a água">
           <img src="./boots/galocha_rosa.webp" alt="" class="stomp-cta-boot" id="stomp-cta-boot" draggable="false" />
           <span class="stomp-cta-text">
             <strong>PISAR NA POÇA!</strong>
-            <small>Clique na botinha ou role para mergulhar</small>
+            <small>Clique na botinha ou role para ver de cima</small>
           </span>
         </button>
 
-        <!-- Layer 5: Overhead Camera Status Pill during Mid-Transition -->
-        <div class="camera-altitude-tag" id="camera-altitude-tag" aria-hidden="true">
-          MERGULHANDO NA POÇA D'ÁGUA...
-        </div>
-
-        <!-- Layer 6: THE ENGINEERED PEAK — Liquid Video Player Emerging Inside the Overhead Water Puddle! -->
-        <div class="liquid-player-wrap" id="liquid-player-wrap">
-          <div class="liquid-player-card" id="liquid-player-card" role="region" aria-label="Player Oficial Turma da Galochinha">
-
-            <!-- Format Switcher Header inside Liquid Rim -->
-            <div class="player-topbar">
-              <div class="player-badge">
-                <span class="water-dot" aria-hidden="true"></span>
-                <span>Clipe Oficial · Omni 1.2 + Karaokê</span>
-              </div>
-              <div class="format-tabs" role="tablist" aria-label="Formato do vídeo">
-                <button type="button" role="tab" aria-selected="true" class="format-tab is-active" data-format="16x9">
-                  Horizontal 16:9 <small>3:33</small>
-                </button>
-                <button type="button" role="tab" aria-selected="false" class="format-tab" data-format="9x16">
-                  Reels 9:16 <small>1:08</small>
-                </button>
-              </div>
-            </div>
-
-            <!-- Video Viewport -->
-            <div class="video-stage" id="video-stage" data-aspect="16x9">
-              <video
-                id="main-video"
-                playsinline
-                preload="metadata"
-                poster="./video/poster-omni-16x9.webp"
-                aria-label="Clipe Oficial Turma da Galochinha com legendas estilo karaokê e sons dos animais"
-              >
-                <source src="./video/turma-galochinha-omni-karaoke.mp4" type="video/mp4" />
-                <track kind="captions" src="./video/captions-ptbr.vtt" srclang="pt-BR" label="Português (Letra)" />
-              </video>
-
-              <!-- Center Big Splash Play Overlay -->
-              <button type="button" class="big-play-btn" id="big-play-btn" aria-label="Dar play no clipe Turma da Galochinha com som">
-                <span class="big-play-ripple" aria-hidden="true"></span>
-                <span class="big-play-circle">
-                  <svg viewBox="0 0 36 36" width="38" height="38" aria-hidden="true">
-                    <path d="M11 7.5v21l18-10.5L11 7.5z" fill="currentColor" />
-                  </svg>
-                </span>
-                <span class="big-play-caption">Tocar Clipe na Poça!</span>
-              </button>
-            </div>
-
-            <!-- Custom Accessible Water-Wave Control Bar -->
-            <div class="player-controls" id="player-controls">
-              <button type="button" class="ctrl-btn" id="ctrl-play" aria-label="Reproduzir ou pausar">
-                <span id="ctrl-play-icon">▶</span>
-              </button>
-
-              <div class="timeline-wrap">
-                <input
-                  type="range"
-                  id="ctrl-seek"
-                  class="ctrl-seek"
-                  min="0"
-                  max="1000"
-                  value="0"
-                  step="1"
-                  aria-label="Linha do tempo do vídeo"
-                />
-                <div class="timeline-fill" id="timeline-fill"></div>
-                <img src="./boots/galocha_azul.webp" alt="" class="timeline-boot" id="timeline-boot" aria-hidden="true" />
-              </div>
-
-              <span class="ctrl-time" id="ctrl-time">0:00 / 3:33</span>
-
-              <button type="button" class="ctrl-btn" id="ctrl-mute" aria-pressed="false" aria-label="Silenciar ou ativar som do vídeo">
-                <span id="ctrl-mute-icon">🔊</span>
-              </button>
-
-              <button type="button" class="ctrl-btn" id="ctrl-fullscreen" aria-label="Tela cheia">
-                <span>⛶</span>
-              </button>
-            </div>
-          </div>
+        <!-- Appears ONLY if browser started muted on wheel-only scroll; vanishes completely once sound is active! -->
+        <div class="puddle-shore-hud" id="puddle-shore-hud">
+          <button type="button" id="puddle-video-a11y" class="droplet-pill droplet-pill--sound needs-unmute" aria-label="Ativar som da música na poça">
+            <span id="shore-sound-icon">💧</span>
+            <span id="shore-sound-text">Toque na água para ouvir</span>
+          </button>
         </div>
 
       </div>
