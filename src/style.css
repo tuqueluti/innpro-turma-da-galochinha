@@ -82,6 +82,95 @@ button, [role="button"] {
   top: 16px;
 }
 
+/* ================= CUSTOM CHOSEN-BOOT MOUSE POINTER ================= */
+.boot-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.boot-cursor-ready,
+  html.boot-cursor-ready *,
+  html.boot-cursor-ready *::before,
+  html.boot-cursor-ready *::after {
+    cursor: var(--boot-cursor-url, auto) !important;
+  }
+
+  html.boot-cursor-live,
+  html.boot-cursor-live *,
+  html.boot-cursor-live *::before,
+  html.boot-cursor-live *::after {
+    cursor: none !important;
+  }
+
+  .boot-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    width: 44px;
+    height: 50px;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform, opacity;
+    transition: opacity 120ms ease;
+  }
+
+  .boot-cursor.is-active {
+    opacity: 1;
+  }
+
+  .boot-cursor img {
+    width: 42px;
+    height: auto;
+    display: block;
+    transform-origin: 38% 88%;
+    filter: drop-shadow(0 5px 10px rgba(4, 28, 52, 0.48));
+    transition: transform 140ms var(--ease-spring), filter 140ms ease;
+  }
+
+  .boot-cursor.is-interactive img {
+    transform: rotate(-12deg) scale(1.10);
+    filter: drop-shadow(0 7px 14px rgba(255, 224, 71, 0.65));
+  }
+
+  .boot-cursor.is-stomping img {
+    animation: cursorBootStomp 340ms var(--ease-out);
+  }
+
+  .boot-cursor-ripple {
+    position: absolute;
+    left: 38%;
+    top: 88%;
+    width: 34px;
+    height: 15px;
+    border-radius: 50%;
+    border: 2.5px solid #BAE6FD;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .boot-cursor.is-stomping .boot-cursor-ripple {
+    animation: cursorSplashRing 360ms ease-out;
+  }
+}
+
+@keyframes cursorBootStomp {
+  0%   { transform: translateY(0) rotate(0deg) scale(1, 1); }
+  28%  { transform: translateY(-10px) rotate(-14deg) scale(0.95, 1.07); }
+  58%  { transform: translateY(5px) rotate(5deg) scale(1.22, 0.78); }
+  100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+}
+
+@keyframes cursorSplashRing {
+  0%   { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(2.0); opacity: 0; }
+}
+
 /* ================= TOP FLOATING HEADER ================= */
 .site-header {
   position: fixed;
@@ -505,10 +594,13 @@ button, [role="button"] {
 
 .char-actor {
   position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
   padding: 0;
   border: none;
   background: transparent;
-  pointer-events: auto;
+  pointer-events: none;
   transform-origin: 50% 92%;
   will-change: transform, opacity;
   filter: drop-shadow(0 12px 18px rgba(6, 36, 62, 0.34));

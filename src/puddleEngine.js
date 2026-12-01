@@ -463,6 +463,10 @@ export function createPuddleEngine(canvas, videoEl) {
   }
 
   window.addEventListener('resize', resize, { passive: true });
+  if (typeof ResizeObserver !== 'undefined' && canvas.parentElement) {
+    const ro = new ResizeObserver(() => resize());
+    ro.observe(canvas.parentElement);
+  }
   resize();
   requestAnimationFrame(render);
 
