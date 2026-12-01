@@ -1,0 +1,15 @@
+{
+  "name": "innpro-turma-da-galochinha-player",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Experiência interativa Awwwards-grade para o clipe oficial Turma da Galochinha (InnPro Kids) — poça d'água reativa, botinha de scroll que pisa, transição de câmera top-down e player líquido.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 4321",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4321"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}
