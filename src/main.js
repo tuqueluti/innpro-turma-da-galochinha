@@ -59,8 +59,8 @@ jumpVideoBtn.addEventListener('click', () => {
 const CHAR_CONFIG = [
   {
     id: 'unicornio',
-    idleSrc: '/sprites/unicornio_idle.webp',
-    jumpSrc: '/sprites/unicornio_jump.webp',
+    idleSrc: './sprites/unicornio_idle.webp',
+    jumpSrc: './sprites/unicornio_jump.webp',
     slotX: -0.34,
     slotY: -0.02,
     exitDir: -1.35,
@@ -71,8 +71,8 @@ const CHAR_CONFIG = [
   },
   {
     id: 'macaco',
-    idleSrc: '/sprites/macaco_idle.webp',
-    jumpSrc: '/sprites/macaco_jump.webp',
+    idleSrc: './sprites/macaco_idle.webp',
+    jumpSrc: './sprites/macaco_jump.webp',
     slotX: -0.18,
     slotY: 0.03,
     exitDir: -1.08,
@@ -83,8 +83,8 @@ const CHAR_CONFIG = [
   },
   {
     id: 'astronauta',
-    idleSrc: '/sprites/astro_idle.webp',
-    jumpSrc: '/sprites/astro_jump.webp',
+    idleSrc: './sprites/astro_idle.webp',
+    jumpSrc: './sprites/astro_jump.webp',
     slotX: 0.0,
     slotY: 0.06,
     exitDir: 0.0, // leaps forward/upward waving!
@@ -95,8 +95,8 @@ const CHAR_CONFIG = [
   },
   {
     id: 'dino',
-    idleSrc: '/sprites/dino_idle.webp',
-    jumpSrc: '/sprites/dino_jump.webp',
+    idleSrc: './sprites/dino_idle.webp',
+    jumpSrc: './sprites/dino_jump.webp',
     slotX: 0.19,
     slotY: 0.03,
     exitDir: 1.08,
@@ -107,8 +107,8 @@ const CHAR_CONFIG = [
   },
   {
     id: 'vaquinha',
-    idleSrc: '/sprites/vaquinha_idle.webp',
-    jumpSrc: '/sprites/vaquinha_jump.webp',
+    idleSrc: './sprites/vaquinha_idle.webp',
+    jumpSrc: './sprites/vaquinha_jump.webp',
     slotX: 0.35,
     slotY: -0.02,
     exitDir: 1.35,
@@ -514,13 +514,13 @@ const ctrlFullscreen = document.getElementById('ctrl-fullscreen');
 
 const VIDEO_SOURCES = {
   '16x9': {
-    src: '/video/turma-galochinha-omni-karaoke.mp4',
-    poster: '/video/poster-omni-16x9.webp',
+    src: './video/turma-galochinha-omni-karaoke.mp4',
+    poster: './video/poster-omni-16x9.webp',
     fallbackDur: '3:33',
   },
   '9x16': {
-    src: '/video/turma-galochinha-reels-9x16.mp4',
-    poster: '/video/poster-reels-9x16.webp',
+    src: './video/turma-galochinha-reels-9x16.mp4',
+    poster: './video/poster-reels-9x16.webp',
     fallbackDur: '1:08',
   },
 };

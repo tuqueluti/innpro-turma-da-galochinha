@@ -4,13 +4,13 @@
  */
 
 const FILES = {
-  stomp: '/sfx/stomp_splash.mp3',
-  splash: '/sfx/cartoon_splash.mp3',
-  dino: '/sfx/dino_roar.mp3',
-  macaco: '/sfx/macaco_laugh.mp3',
-  astronauta: '/sfx/astro_whoosh.mp3',
-  unicornio: '/sfx/uni_magic.mp3',
-  vaquinha: '/sfx/vaca_bell.mp3',
+  stomp: './sfx/stomp_splash.mp3',
+  splash: './sfx/cartoon_splash.mp3',
+  dino: './sfx/dino_roar.mp3',
+  macaco: './sfx/macaco_laugh.mp3',
+  astronauta: './sfx/astro_whoosh.mp3',
+  unicornio: './sfx/uni_magic.mp3',
+  vaquinha: './sfx/vaca_bell.mp3',
 };
 
 export function createSfxManager() {
