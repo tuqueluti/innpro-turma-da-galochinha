@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#1499EB" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#083358" />
+  <meta name="description" content="Assista ao clipe oficial da Turma da Galochinha (InnPro Kids) direto nas águas da poça interativa!" />
+  <title>Turma da Galochinha — Clipe na Poça d'Água | InnPro Kids</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <link rel="preload" as="image" href="./brand/titulo_turma_galochinha_oficial.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="./boots/galocha_rosa.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="./sprites/astro_idle.webp" fetchpriority="high" />
+  <link rel="icon" type="image/webp" href="./boots/galocha_azul.webp" />
+  <script type="module" crossorigin src="./assets/index-CAFa_7-c.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Cbl3ldJB.css">
+</head>
+<body>
+  <a class="skip-link" href="#puddle-video-a11y">Ir direto para a poça d'água com o clipe</a>
+
+  <!-- Custom Chosen-Boot Mouse Pointer (tracks 1:1 on desktop/mouse, stomps on click, hidden on touch) -->
+  <div class="boot-cursor" id="boot-cursor" aria-hidden="true">
+    <span class="boot-cursor-ripple" id="boot-cursor-ripple"></span>
+    <img src="./boots/galocha_rosa.webp" alt="" id="boot-cursor-img" draggable="false" />
+  </div>
+
+  <!-- Top Floating Brand Header (safe-area aware, zero heavy box) -->
+  <header class="site-header" aria-label="Cabeçalho InnPro Kids">
+    <a class="brand-lockup" href="https://www.innpro.com.br/" target="_blank" rel="noopener noreferrer" aria-label="Site oficial InnPro">
+      <img src="./brand/logo_innpro_branca.svg" alt="InnPro" class="brand-innpro" width="118" height="32" />
+      <span class="brand-sep" aria-hidden="true"></span>
+      <img src="./brand/innpro_kids_oficial_branco.webp" alt="InnPro Kids" class="brand-kids" width="84" height="43" />
+    </a>
+
+    <div class="header-actions">
+      <button type="button" id="master-sound-btn" class="pill-btn" aria-pressed="false" aria-label="Ativar ou silenciar o som">
+        <span class="pill-icon" id="master-sound-icon" aria-hidden="true">🔇</span>
+        <span class="pill-label" id="master-sound-label">Ativar Som</span>
+      </button>
+      <button type="button" id="jump-to-video" class="pill-btn pill-btn--gold">
+        <span>Mergulhar na Poça</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SIGNATURE MOVE: Custom "Botinha que Pisa" Scrollbar along right rail -->
+  <aside class="boot-scrollbar" id="boot-scrollbar" aria-label="Barra de rolagem interativa da Galochinha">
+    <div class="boot-track" id="boot-track">
+      <div class="boot-footprints" id="boot-footprints" aria-hidden="true"></div>
+      <div class="boot-progress-fill" id="boot-progress-fill"></div>
+      <button
+        type="button"
+        class="boot-thumb"
+        id="boot-thumb"
+        aria-label="Clique ou arraste a galochinha para pisar na poça e rolar a página"
+        title="Clique para a botinha pisar!"
+      >
+        <span class="boot-thumb-splash" id="boot-thumb-splash" aria-hidden="true"></span>
+        <img src="./boots/galocha_rosa.webp" alt="" id="boot-thumb-img" draggable="false" />
+        <span class="boot-thumb-badge">PISAR!</span>
+      </button>
+    </div>
+    <div class="boot-color-dots" role="group" aria-label="Trocar cor da botinha de rolagem">
+      <button type="button" class="color-dot is-active" data-boot="./boots/galocha_rosa.webp" data-color="rosa" aria-label="Galochinha Rosa" style="--dot:#FF4D94"></button>
+      <button type="button" class="color-dot" data-boot="./boots/galocha_azul.webp" data-color="azul" aria-label="Galochinha Azul Royal" style="--dot:#1D63ED"></button>
+      <button type="button" class="color-dot" data-boot="./boots/galocha_preta.webp" data-color="preta" aria-label="Galochinha Preta" style="--dot:#1E293B"></button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- 360svh Scroll-Driven Camera Journey: Eye-Level Park -> Overhead Top-Down Puddle with Diegetic In-Water Autoplay Video -->
+    <section class="puddle-journey" id="puddle-journey" aria-label="Parque interativo da Turma da Galochinha">
+      <div class="sticky-viewport" id="sticky-viewport">
+
+        <!-- Layer 1: Sky, Sun, Rainbow & Rolling Hills -->
+        <div class="sky-backdrop" id="sky-backdrop" aria-hidden="true">
+          <div class="sun-orb">
+            <div class="sun-rays"></div>
+          </div>
+          <div class="cloud cloud--1"></div>
+          <div class="cloud cloud--2"></div>
+          <div class="cloud cloud--3"></div>
+          <svg class="rainbow-svg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice">
+            <path d="M 80 600 A 520 480 0 0 1 1120 600" fill="none" stroke="#FF4D6D" stroke-width="26" stroke-opacity="0.82" />
+            <path d="M 104 600 A 496 456 0 0 1 1096 600" fill="none" stroke="#FF9F1C" stroke-width="26" stroke-opacity="0.82" />
+            <path d="M 128 600 A 472 432 0 0 1 1072 600" fill="none" stroke="#FFE047" stroke-width="26" stroke-opacity="0.85" />
+            <path d="M 152 600 A 448 408 0 0 1 1048 600" fill="none" stroke="#82B727" stroke-width="26" stroke-opacity="0.82" />
+            <path d="M 176 600 A 424 384 0 0 1 1024 600" fill="none" stroke="#38BDF8" stroke-width="26" stroke-opacity="0.85" />
+            <path d="M 200 600 A 400 360 0 0 1 1000 600" fill="none" stroke="#A855F7" stroke-width="26" stroke-opacity="0.78" />
+          </svg>
+          <div class="hills-back"></div>
+          <div class="hills-front"></div>
+        </div>
+
+        <!-- Layer 2: Meadow Ground & Diegetic Water Puddle Canvas (renders the live playing video directly inside the water!) -->
+        <div class="ground-stage" id="ground-stage">
+          <canvas id="puddle-canvas"></canvas>
+        </div>
+
+        <!-- Hidden HTML5 video decoded directly onto #puddle-canvas water surface (loaded after hero sprites so cold start is instant!) -->
+        <video
+          id="main-video"
+          class="hidden-source-video"
+          playsinline
+          webkit-playsinline
+          loop
+          muted
+          preload="none"
+          crossorigin="anonymous"
+        >
+          <track kind="captions" src="./video/captions-ptbr.vtt" srclang="pt-BR" label="Português (Letra)" />
+        </video>
+
+        <!-- Layer 3: Hero Title & Interactive Hint -->
+        <div class="hero-copy" id="hero-copy">
+          <img
+            src="./brand/titulo_turma_galochinha_oficial.webp"
+            alt="Turma da Galochinha"
+            class="hero-title-img"
+            width="680"
+            height="195"
+            fetchpriority="high"
+          />
+          <p class="hero-subtitle" id="hero-subtitle">
+            Passe o mouse ou toque na turminha para pular na poça, depois clique na galochinha para mergulhar na música!
+          </p>
+        </div>
+
+        <!-- Layer 4: The 5 Official Characters Jumping in the Puddle & Reacting to Pointer/Touch -->
+        <div class="characters-layer" id="characters-layer" aria-label="Personagens interativos da Turma da Galochinha">
+          <button type="button" class="char-actor" data-char="unicornio" aria-label="Unicórnio Mágico" style="opacity:0;left:0;top:0">
+            <span class="char-shout">MAGIA!</span>
+            <img src="./sprites/unicornio_idle.webp" alt="" decoding="async" draggable="false" />
+          </button>
+
+          <button type="button" class="char-actor" data-char="macaco" aria-label="Macaco Brincalhão" style="opacity:0;left:0;top:0">
+            <span class="char-shout">UH UH!</span>
+            <img src="./sprites/macaco_idle.webp" alt="" decoding="async" draggable="false" />
+          </button>
+
+          <button type="button" class="char-actor char-actor--lead" data-char="astronauta" aria-label="Astronauta" style="opacity:0;left:0;top:0">
+            <span class="char-shout">3, 2, 1!</span>
+            <img src="./sprites/astro_idle.webp" alt="" decoding="async" draggable="false" />
+          </button>
+
+          <button type="button" class="char-actor" data-char="dino" aria-label="Dino Explorador" style="opacity:0;left:0;top:0">
+            <span class="char-shout">ROOOAR!</span>
+            <img src="./sprites/dino_idle.webp" alt="" decoding="async" draggable="false" />
+          </button>
+
+          <button type="button" class="char-actor" data-char="vaquinha" aria-label="Vaquinha Carinhosa" style="opacity:0;left:0;top:0">
+            <span class="char-shout">MUUU!</span>
+            <img src="./sprites/vaquinha_idle.webp" alt="" decoding="async" draggable="false" />
+          </button>
+        </div>
+
+        <!-- Floating Tactile Stomp CTA at Hero Bottom -->
+        <button type="button" class="stomp-cta" id="stomp-cta" aria-label="Pisar na poça com a galochinha para descer até a água">
+          <img src="./boots/galocha_rosa.webp" alt="" class="stomp-cta-boot" id="stomp-cta-boot" draggable="false" />
+          <span class="stomp-cta-text">
+            <strong>PISAR NA POÇA!</strong>
+            <small>Clique na botinha ou role para ver de cima</small>
+          </span>
+        </button>
+
+        <!-- Appears ONLY if browser started muted on wheel-only scroll; vanishes completely once sound is active! -->
+        <div class="puddle-shore-hud" id="puddle-shore-hud">
+          <button type="button" id="puddle-video-a11y" class="droplet-pill droplet-pill--sound needs-unmute" aria-label="Ativar som da música na poça">
+            <span id="shore-sound-icon">💧</span>
+            <span id="shore-sound-text">Toque na água para ouvir</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Closing Resolution Section: Tactile 3 Real InnPro PVC Boots Showcase -->
+    <section class="boots-close" id="boots-close" aria-labelledby="boots-heading">
+      <div class="boots-close-inner">
+        <div class="boots-header">
+          <h1 id="boots-heading">Toda aventura começa pelos pés.</h1>
+          <p>Escolha a sua galochinha oficial <strong>InnPro Kids</strong> em PVC macio impermeável com solado antiderrapante — toque em uma bota para testar a pisada!</p>
+        </div>
+
+        <div class="boots-grid">
+          <article class="boot-card is-selected" data-boot-card="rosa" data-boot-src="./boots/galocha_rosa.webp">
+            <div class="boot-card-puddle" style="--puddle:#FF85B3"></div>
+            <img src="./boots/galocha_rosa.webp" alt="Galochinha InnPro Kids Rosa Chiclete" class="boot-card-img" loading="lazy" />
+            <h2>Rosa Chiclete</h2>
+            <p>A favorita do <strong>Unicórnio Mágico</strong> e da <strong>Vaquinha Carinhosa</strong>.</p>
+            <button type="button" class="boot-select-btn">Usar esta Botinha!</button>
+          </article>
+
+          <article class="boot-card" data-boot-card="preta" data-boot-src="./boots/galocha_preta.webp">
+            <div class="boot-card-puddle" style="--puddle:#64748B"></div>
+            <img src="./boots/galocha_preta.webp" alt="Galochinha InnPro Kids Preta Brilhante" class="boot-card-img" loading="lazy" />
+            <h2>Preta Explorador</h2>
+            <p>Pronta para trilha e lama com o <strong>Dino</strong> e o <strong>Macaco</strong>.</p>
+            <button type="button" class="boot-select-btn">Usar esta Botinha!</button>
+          </article>
+
+          <article class="boot-card" data-boot-card="azul" data-boot-src="./boots/galocha_azul.webp">
+            <div class="boot-card-puddle" style="--puddle:#38BDF8"></div>
+            <img src="./boots/galocha_azul.webp" alt="Galochinha InnPro Kids Azul Royal" class="boot-card-img" loading="lazy" />
+            <h2>Azul Espacial</h2>
+            <p>A companheira de decolagem do nosso <strong>Astronauta</strong>.</p>
+            <button type="button" class="boot-select-btn">Usar esta Botinha!</button>
+          </article>
+        </div>
+
+        <footer class="site-footer">
+          <img src="./brand/logo_innpro_cor.svg" alt="InnPro" width="136" height="37" loading="lazy" />
+          <p>Linha Infantil Impermeável · Conheça toda a coleção no site oficial</p>
+          <a href="https://www.innpro.com.br/" target="_blank" rel="noopener noreferrer" class="cta-official-link">
+            Visitar innpro.com.br ↗
+          </a>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>
